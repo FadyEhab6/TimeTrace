@@ -1,6 +1,7 @@
 package com.example.timetrace2.ui.pages.timer
 
 import android.app.Application
+import android.widget.Toast
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.timetrace2.data.local.AppDatabase
@@ -20,6 +21,7 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import com.example.timetrace2.data.local.CategoryEntity
 
 data class TimerSession(val label: String)
 
@@ -30,11 +32,18 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
     private val dao = db.reportDao()
     private val userId = MutableStateFlow<Int?>(null)
 
+    private val _error = MutableStateFlow<String?>(null) //local private
+    val error: StateFlow<String?> = _error.asStateFlow() //to be used outside, references _error
+
     private val _seconds = MutableStateFlow(0L)
     val seconds: StateFlow<Long> = _seconds.asStateFlow()
 
     private val _running = MutableStateFlow(false)
     val running: StateFlow<Boolean> = _running.asStateFlow()
+
+    val categories: StateFlow<List<CategoryEntity>> = dao.observeCategories()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
 
     val sessions: StateFlow<List<TimerSession>> = userId.flatMapLatest { currentUserId ->
         if (currentUserId == null) {
@@ -74,27 +83,31 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
         timerJob = null
     }
 
-    fun stop() {
+    fun stop(categoryId: Int) {
         pause()
         if (_seconds.value > 0) {
             viewModelScope.launch {
-                val currentUserId = userId.value ?: return@launch
-                val categoryId = dao.firstCategoryIdForUser(currentUserId)
-                val now = System.currentTimeMillis()
-                dao.insertTimeEntry(
-                    TimeEntryEntity(
-                        userId = currentUserId,
-                        categoryId = categoryId,
-                        title = "Timer Session",
-                        startTime = now - _seconds.value * 1_000,
-                        endTime = now,
-                        durationSeconds = _seconds.value,
-                        source = "manual_timer",
-                        createdAt = now,
-                        updatedAt = now,
+                try{
+                    val currentUserId = userId.value ?: return@launch
+                    //val categoryId = dao.firstCategoryIdForUser(currentUserId)
+                    val now = System.currentTimeMillis()
+                    dao.insertTimeEntry(
+                        TimeEntryEntity(
+                            userId = currentUserId,
+                            categoryId = categoryId,
+                            title = "Timer Session",
+                            startTime = now - _seconds.value * 1_000,
+                            endTime = now,
+                            durationSeconds = _seconds.value,
+                            source = "manual_timer",
+                            createdAt = now,
+                            updatedAt = now,
+                        )
                     )
-                )
-                _seconds.value = 0
+                    _seconds.value = 0
+                }catch (e: Exception){
+                    _error.value = e.message ?: "An error occurred."
+                }
             }
         } else {
             _seconds.value = 0
