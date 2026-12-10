@@ -56,7 +56,8 @@ interface ReportDao {
         startTime: Long,
         endTime: Long,
     ): Flow<List<HomeEntryRow>>
-
+    @Query("SELECT * FROM category ORDER BY name")
+    fun observeCategories(): Flow<List<CategoryEntity>>
     @Query(
         """
         SELECT time_entry.id AS id,
@@ -150,4 +151,7 @@ interface ReportDao {
         userId: Int,
         startOfDay: Long,
     ): Flow<List<TimeEntryEntity>>
+
+    @Query("SELECT COUNT(*) FROM category")
+    suspend fun categoriesCount(): Int
 }
