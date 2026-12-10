@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.padding
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.timetrace2.ui.components.BottomNavBar
@@ -31,14 +32,7 @@ fun MainScreen() {
         bottomBar = {
             BottomNavBar(
                 selected = currentTab,
-                onSelect = { tab ->
-                    navController.navigate(tab.name) {
-                        // Don't pile up a new copy of the start screen every time a tab is tapped
-                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                        launchSingleTop = true   // tapping the current tab again does nothing
-                        restoreState = true      // returning to a tab restores its scroll position
-                    }
-                },
+                onSelect = { tab -> navController.navigateToTab(tab) },
             )
         },
     ) { innerPadding ->
@@ -46,5 +40,15 @@ fun MainScreen() {
             navController = navController,
             modifier = Modifier.padding(innerPadding),
         )
+    }
+}
+
+/** One shared way to switch tabs, used by the bottom bar and by buttons inside screens. */
+fun NavHostController.navigateToTab(tab: NavTab) {
+    navigate(tab.name) {
+        // Don't pile up a new copy of the start screen every time a tab is selected
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
     }
 }

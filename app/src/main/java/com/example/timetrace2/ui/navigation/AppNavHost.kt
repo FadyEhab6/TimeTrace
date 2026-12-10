@@ -1,10 +1,12 @@
 package com.example.timetrace2.ui.navigation
 
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -15,12 +17,14 @@ import androidx.navigation.compose.composable
 import com.example.timetrace2.ui.components.NavTab
 import com.example.timetrace2.ui.pages.category.CategoriesScreen
 import com.example.timetrace2.ui.pages.home.HomeScreen
+import com.example.timetrace2.ui.pages.home.HomeViewModel
 import com.example.timetrace2.ui.pages.profile.ProfileSettingsScreen
 import com.example.timetrace2.ui.pages.report.ReportScreen
 import com.example.timetrace2.ui.pages.timer.TimerScreen
 import com.example.timetrace2.ui.pages.timeline.TimeEntryDialog
 import com.example.timetrace2.ui.pages.timeline.TimelineScreen
 import com.example.timetrace2.ui.pages.timeline.TimelineViewModel
+import kotlinx.coroutines.launch
 
 private const val TimerRoute = "timer"
 
@@ -36,10 +40,12 @@ fun AppNavHost(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
 
     // 3ashan el home w el timeline yeshterakoo f nafs el data
     val timelineViewModel: TimelineViewModel = viewModel(viewModelStoreOwner = context as ComponentActivity)
     val categories by timelineViewModel.categories.collectAsStateWithLifecycle()
+    val homeViewModel: HomeViewModel = viewModel(viewModelStoreOwner = context as ComponentActivity)
 
     NavHost(
         navController = navController,
@@ -53,7 +59,7 @@ fun AppNavHost(
     ) {
         composable(NavTab.Home.name) {
             HomeScreen(
-                onProfileClick = { navController.navigate(NavTab.Profile.name) },
+                onProfileClick = { navController.navigateToTab(NavTab.Profile) },
                 onActiveTimerClick = { navController.navigate(TimerRoute) },
                 onPauseClick = { navController.navigate(TimerRoute) },
                 onAddEntryClick = {
@@ -70,9 +76,19 @@ fun AppNavHost(
                         onDismiss = {}
                     ).also { it.show() }
                 },
-                onStartTrackingClick = { navController.navigate(TimerRoute) },
-                onViewAllClick = { navController.navigate(NavTab.Timeline.name) },
-                onEntryClick = { navController.navigate(NavTab.Timeline.name) },
+                onStartTrackingClick = {
+                    scope.launch {
+                        if (homeViewModel.canStartTimer()) {
+                            navController.navigate(TimerRoute)
+                        } else {
+                            navController.navigateToTab(NavTab.Categories)
+                            Toast.makeText(context, "No categories to track, Please create a category first",
+                                Toast.LENGTH_LONG).show()
+                        }
+                    }
+                },
+                onViewAllClick = { navController.navigateToTab(NavTab.Timeline) },
+                onEntryClick = { navController.navigateToTab(NavTab.Timeline) },
             )
         }
         // babes el nafs el viewModel 3ashan el entries tetla3 f el timeline ba3den

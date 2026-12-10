@@ -90,4 +90,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         } catch (_: IllegalArgumentException) {
             Color.Gray
         }
+    suspend fun canStartTimer(): Boolean {
+        return dao.categoriesCount() > 0
+    }
 }
