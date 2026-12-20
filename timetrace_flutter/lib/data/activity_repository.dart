@@ -3,10 +3,14 @@ import '../models/activity.dart';
 import '../models/category.dart';
 import 'activity_data_source.dart';
 import 'mock_activity_data_source.dart';
+import 'native_activity_data_source.dart';
 
 class ActivityRepository {
   final ActivityDataSource _dataSource;
 
+    ActivityRepository.withNativeData()
+    : _dataSource = NativeActivityDataSource();
+    
   ActivityRepository()
       : _dataSource = MockActivityDataSource();
 
