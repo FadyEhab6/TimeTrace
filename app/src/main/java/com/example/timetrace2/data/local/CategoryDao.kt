@@ -49,6 +49,9 @@ interface CategoryDao {
     @Insert
     suspend fun insertCategory(category: CategoryEntity): Long
 
+    @Query("SELECT * FROM category WHERE userId = :userId AND name = :name COLLATE NOCASE LIMIT 1")
+    suspend fun findCategoryByName(userId: Int, name: String): CategoryEntity?
+
     @Query("UPDATE category SET name = :name, color = :color, description = :description WHERE id = :categoryId")
     suspend fun updateCategory(categoryId: Int, name: String, color: String, description: String?)
 

@@ -108,6 +108,9 @@ interface ReportDao {
     @Query("SELECT id FROM user ORDER BY id LIMIT 1")
     suspend fun firstUserId(): Int
 
+    @Query("SELECT id FROM user ORDER BY id LIMIT 1")
+    suspend fun firstUserIdOrNull(): Int?
+
     @Query("SELECT id FROM category WHERE userId = :userId ORDER BY id")
     suspend fun categoryIds(userId: Int): List<Int>
 
