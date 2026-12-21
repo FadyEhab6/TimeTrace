@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Instant
+import com.example.timetrace2.data.provider.TimeTraceContract
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneOffset
@@ -135,6 +136,10 @@ class TimelineViewModel(application: Application) : AndroidViewModel(application
                 )
             }
             closeDialog()
+            getApplication<Application>().contentResolver.notifyChange(
+                TimeTraceContract.Activities.CONTENT_URI,
+                null,
+            )
         }
     }
 
@@ -142,6 +147,10 @@ class TimelineViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             dao.deleteTimeEntry(id.toInt())
             _selectedId.value = null
+            getApplication<Application>().contentResolver.notifyChange(
+                TimeTraceContract.Activities.CONTENT_URI,
+                null,
+            )
         }
     }
 

@@ -20,7 +20,11 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class CategoryViewModel(application: Application) : AndroidViewModel(application) {
     private val db = AppDatabase.getInstance(application)
-    private val repository = CategoryRepository(db.categoryDao(), db.reportDao())
+    private val repository = CategoryRepository(
+        db.categoryDao(),
+        db.reportDao(),
+        application.contentResolver,
+    )
 
     private val userId = MutableStateFlow<Int?>(null)
     val selectedPeriod = MutableStateFlow(CategoryPeriod.Today)
