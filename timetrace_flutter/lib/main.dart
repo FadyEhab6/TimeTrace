@@ -1,3 +1,6 @@
+import 'package:provider/provider.dart';
+import 'features/goals/goal_provider.dart';
+import 'features/goals/goals_page.dart';
 
 import 'package:provider/provider.dart';
 import 'features/goals/goal_provider.dart';
