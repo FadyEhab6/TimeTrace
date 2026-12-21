@@ -607,7 +607,8 @@ class _GoalDialogState extends State<_GoalDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final cats = widget.provider.categories.take(4).toList();
+    //final cats = widget.provider.categories.take(4).toList();
+    final cats = context.watch<GoalProvider>().categories;
 
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
