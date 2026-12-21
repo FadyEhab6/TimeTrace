@@ -83,13 +83,13 @@ class _ActivityScreenState extends State<ActivityScreen> {
         _isLoading = false;
       });
     } catch (e) {
-      if (!mounted) return;
+  if (!mounted) return;
 
-      setState(() {
-        _errorMessage = 'Failed to load data.';
-        _isLoading = false;
-      });
-    }
+  setState(() {
+    _errorMessage = 'Failed to load data: $e';
+    _isLoading = false;
+  });
+}
   }
 
   String _getCategoryName(int? categoryId) {
