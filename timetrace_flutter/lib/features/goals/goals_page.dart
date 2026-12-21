@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../models/tracked_time.dart';
 import 'package:provider/provider.dart';
 
 import 'goal.dart';
@@ -291,17 +292,21 @@ class _GoalCard extends StatelessWidget {
   String get _statusText {
     switch (progress.status) {
       case GoalStatus.inProgress:
-        return '${formatMinutes(progress.remainingMinutes)} to go';
+        return '${durationText(progress.targetMinutes * 60 - progress.actualSeconds)} to go';
+
       case GoalStatus.achieved:
-        return progress.overMinutes > 0
-            ? 'Achieved \u00b7 ${formatMinutes(progress.overMinutes)} extra'
+        return progress.actualSeconds > progress.targetMinutes * 60
+            ? 'Achieved · ${durationText(progress.actualSeconds - progress.targetMinutes * 60)} extra'
             : 'Goal achieved!';
+
       case GoalStatus.withinLimit:
-        return '${formatMinutes(progress.remainingMinutes)} left';
+        return '${durationText(progress.targetMinutes * 60 - progress.actualSeconds)} left';
+
       case GoalStatus.nearLimit:
-        return 'Almost at the limit \u00b7 ${formatMinutes(progress.remainingMinutes)} left';
+        return 'Almost at the limit · ${durationText(progress.targetMinutes * 60 - progress.actualSeconds)} left';
+
       case GoalStatus.exceeded:
-        return 'Over the limit by ${formatMinutes(progress.overMinutes)}';
+        return 'Over the limit by ${durationText(progress.actualSeconds - progress.targetMinutes * 60)}';
     }
   }
 
@@ -383,7 +388,7 @@ class _GoalCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        '${formatMinutes(progress.trackedMinutes)} of '
+                        '${durationText(progress.actualSeconds)} of '
                         '${formatMinutes(progress.targetMinutes)} '
                         '${goal.period == GoalPeriod.daily ? 'today' : 'this week'}',
                         style: theme.textTheme.bodyMedium,
