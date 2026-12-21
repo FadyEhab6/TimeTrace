@@ -206,7 +206,16 @@ class _AnalyticsDashboardState extends State<AnalyticsDashboard> {
       backgroundColor: const Color(0xfff4f6fc),
       appBar: AppBar(
         title: const Text('Time insights'),
-        backgroundColor: const Color(0xfff4f6fc),
+        foregroundColor: Colors.white,
+        flexibleSpace: const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Color(0xFF4F46E5), Color(0xFF7C3AED)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+        ),
         actions: [
           if (widget.demo) const Text('Demo'),
           IconButton(
@@ -254,7 +263,9 @@ class _AnalyticsDashboardState extends State<AnalyticsDashboard> {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(24),
                 gradient: const LinearGradient(
-                  colors: [Color(0xff17234c), Color(0xff424cb4)],
+                  colors: [Color(0xFF4F46E5), Color(0xFF7C3AED)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                 ),
               ),
               child: DefaultTextStyle(
