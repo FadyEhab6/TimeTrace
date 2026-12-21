@@ -11,13 +11,16 @@ import 'charts.dart';
 class AnalyticsDashboard extends StatefulWidget {
   final bool demo;
   final VoidCallback onGoals;
+
   const AnalyticsDashboard({
     super.key,
     required this.demo,
     required this.onGoals,
   });
+
   @override
-  State<AnalyticsDashboard> createState() => _AnalyticsDashboardState();
+  State<AnalyticsDashboard> createState() =>
+      _AnalyticsDashboardState();
 }
 
 class _AnalyticsDashboardState extends State<AnalyticsDashboard> {
@@ -30,7 +33,11 @@ class _AnalyticsDashboardState extends State<AnalyticsDashboard> {
   void initState() {
     super.initState();
     selected = DateTime.now();
-    if (widget.demo) selected = DateTime(2026, 12, 20);
+
+    if (widget.demo) {
+      selected = DateTime(2026, 12, 20);
+    }
+
     range = AnalyticsDateRange.daily(selected);
   }
 
@@ -40,6 +47,7 @@ class _AnalyticsDashboardState extends State<AnalyticsDashboard> {
       selected = date;
       period = mode;
       comparison = null;
+
       if (mode == AnalyticsPeriod.daily) {
         range = AnalyticsDateRange.daily(date);
       } else if (mode == AnalyticsPeriod.weekly) {
@@ -60,10 +68,15 @@ class _AnalyticsDashboardState extends State<AnalyticsDashboard> {
       lastDate: DateTime(2200, 12, 31),
       helpText: compare ? 'Compare with' : 'Select period',
     );
+
     if (!mounted || dates == null) return;
+
     if (compare) {
       setState(
-        () => comparison = AnalyticsDateRange.custom(dates.start, dates.end),
+        () => comparison = AnalyticsDateRange.custom(
+          dates.start,
+          dates.end,
+        ),
       );
     } else {
       select(AnalyticsPeriod.custom, dates.end, dates.start);
@@ -75,22 +88,30 @@ class _AnalyticsDashboardState extends State<AnalyticsDashboard> {
       await pickRange();
       return;
     }
+
     final date = await showDatePicker(
       context: context,
       initialDate: selected,
       firstDate: DateTime(1900),
       lastDate: DateTime(2200, 12, 31),
     );
-    if (mounted && date != null) select(period, date);
+
+    if (mounted && date != null) {
+      select(period, date);
+    }
   }
 
   String label(AnalyticsDateRange dates) {
     final local = MaterialLocalizations.of(context);
-    if (dates.days == 1) return local.formatShortDate(dates.start);
+
+    if (dates.days == 1) {
+      return local.formatShortDate(dates.start);
+    }
+
     return '${local.formatShortDate(dates.start)} – ${local.formatShortDate(dates.last)}';
   }
 
-  // Hena bn3red el far2 bel wa2t wel nesba, 7ata law el fatra el adima fadya.
+  // Hena bn3red el far2 bel wa2t wel nesba.
   Widget compareCard(
     AnalyticsSummary now,
     AnalyticsSummary before,
@@ -98,15 +119,22 @@ class _AnalyticsDashboardState extends State<AnalyticsDashboard> {
   ) {
     final percent = now.changeFrom(before);
     final diff = now.total - before.total;
+
     String change = 'No change';
+
     if (diff > 0) change = '${durationText(diff)} more';
     if (diff < 0) change = '${durationText(-diff)} less';
+
     if (percent != null) {
       change += ' (${percent.abs().toStringAsFixed(1)}%)';
     } else {
       change += ' · No percentage baseline';
     }
-    final max = now.total > before.total ? now.total : before.total;
+
+    final max = now.total > before.total
+        ? now.total
+        : before.total;
+
     return panel('Period comparison', [
       meter(
         'Selected',
@@ -120,7 +148,10 @@ class _AnalyticsDashboardState extends State<AnalyticsDashboard> {
         max == 0 ? 0 : before.total / max,
         teal,
       ),
-      Text(change, style: const TextStyle(fontWeight: FontWeight.w600)),
+      Text(
+        change,
+        style: const TextStyle(fontWeight: FontWeight.w600),
+      ),
       TextButton(
         onPressed: () => pickRange(compare: true),
         child: const Text('Choose comparison dates'),
@@ -133,11 +164,17 @@ class _AnalyticsDashboardState extends State<AnalyticsDashboard> {
     ]);
   }
 
-  // El goal el daily byet7eseb lel youm, wel weekly lel esboo3 elly feeh el youm da.
+  // El goal el daily byet7eseb lel youm, wel weekly lel esboo3.
   Widget goalRow(GoalProvider provider, Goal goal) {
-    final progress = calculateProgress(goal, provider.activities, selected);
+    final progress = calculateProgress(
+      goal,
+      provider.activities,
+      selected,
+    );
+
     String status = 'In progress';
     Color color = indigo;
+
     if (progress.status == GoalStatus.achieved) {
       status = 'Achieved';
       color = teal;
@@ -151,6 +188,7 @@ class _AnalyticsDashboardState extends State<AnalyticsDashboard> {
       status = 'Near limit';
       color = Colors.orange.shade900;
     }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -174,9 +212,13 @@ class _AnalyticsDashboardState extends State<AnalyticsDashboard> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<GoalProvider>();
+
     if (provider.isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(
+        child: CircularProgressIndicator(),
+      );
     }
+
     if (provider.error != null) {
       return Center(
         child: Padding(
@@ -196,21 +238,42 @@ class _AnalyticsDashboardState extends State<AnalyticsDashboard> {
         ),
       );
     }
+
     final data = provider.activities;
     final summary = AnalyticsSummary(data, range);
     final old = comparison ?? range.previous(period);
     final before = AnalyticsSummary(data, old);
-    final active = provider.goals.where((g) => g.isActive).toList();
+
+    final active = provider.goals
+        .where((g) => g.isActive)
+        .toList();
+
     final bars = makeBars(data, range);
+
     return Scaffold(
       backgroundColor: const Color(0xfff4f6fc),
+
+      // Nafs el colors beta3et Goals
       appBar: AppBar(
-        title: const Text('Time insights'),
+        title: const Text(
+          'Time insights',
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         foregroundColor: Colors.white,
-        flexibleSpace: const DecoratedBox(
-          decoration: BoxDecoration(
+        backgroundColor: const Color(0xFF4F46E5),
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        flexibleSpace: Container(
+          decoration: const BoxDecoration(
             gradient: LinearGradient(
-              colors: [Color(0xFF4F46E5), Color(0xFF7C3AED)],
+              colors: [
+                Color(0xFF4F46E5),
+                Color(0xFF7C3AED),
+              ],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -225,10 +288,11 @@ class _AnalyticsDashboardState extends State<AnalyticsDashboard> {
           ),
         ],
       ),
+
       body: RefreshIndicator(
         onRefresh: provider.refresh,
         child: ListView(
-          key: const PageStorageKey('analytics'),
+          key: const PageStorageKey<String>('analyticsScroll'),
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
           children: [
@@ -241,7 +305,8 @@ class _AnalyticsDashboardState extends State<AnalyticsDashboard> {
                     showCheckmark: false,
                     selected: period == mode,
                     label: Text(
-                      mode.name[0].toUpperCase() + mode.name.substring(1),
+                      mode.name[0].toUpperCase() +
+                          mode.name.substring(1),
                     ),
                     onSelected: (_) {
                       if (mode == AnalyticsPeriod.custom) {
@@ -253,23 +318,35 @@ class _AnalyticsDashboardState extends State<AnalyticsDashboard> {
                   ),
               ],
             ),
+
             TextButton.icon(
               onPressed: pickDate,
-              icon: const Icon(Icons.calendar_today_outlined, size: 17),
+              icon: const Icon(
+                Icons.calendar_today_outlined,
+                size: 17,
+              ),
               label: Text(label(range)),
             ),
+
+            // Total tracked time card
             Container(
               padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(24),
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF4F46E5), Color(0xFF7C3AED)],
+                  colors: [
+                    Color(0xFF4F46E5),
+                    Color(0xFF7C3AED),
+                  ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
               ),
               child: DefaultTextStyle(
-                style: const TextStyle(color: Colors.white, fontSize: 15),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 15,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -289,6 +366,7 @@ class _AnalyticsDashboardState extends State<AnalyticsDashboard> {
                 ),
               ),
             ),
+
             if (summary.sessions == 0)
               panel('No completed activities', [
                 const Text(
@@ -299,14 +377,21 @@ class _AnalyticsDashboardState extends State<AnalyticsDashboard> {
               categoryChart(summary, provider),
               timeChart(bars, range.days == 1),
             ],
+
             compareCard(summary, before, old),
+
             panel('Active goals (${active.length})', [
               Text(
                 'Daily and weekly targets for ${MaterialLocalizations.of(context).formatShortDate(selected)} and its week. Custom ranges use the last day.',
               ),
               const SizedBox(height: 14),
-              if (active.isEmpty) const Text('No active goals yet.'),
-              for (final goal in active) goalRow(provider, goal),
+
+              if (active.isEmpty)
+                const Text('No active goals yet.'),
+
+              for (final goal in active)
+                goalRow(provider, goal),
+
               OutlinedButton(
                 onPressed: widget.onGoals,
                 child: const Text('Manage goals'),
