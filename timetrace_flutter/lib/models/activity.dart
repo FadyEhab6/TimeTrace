@@ -1,11 +1,16 @@
-
 class Activity {
   final int activityId;
   final String title;
   final int? categoryId;
   final DateTime startTime;
   final DateTime? endTime;
-  final int durationMinutes;
+
+
+
+  // Ben7afez 3ala el seconds 3ashan el sessions el so8ayara matde3sh
+  final int durationSeconds;
+
+  int get durationMinutes => durationSeconds ~/ 60;
 
   Activity({
     required this.activityId,
@@ -13,8 +18,9 @@ class Activity {
     this.categoryId,
     required this.startTime,
     this.endTime,
-    required this.durationMinutes,
-  });
+    required int durationMinutes,
+    int? durationSeconds,
+  }) : durationSeconds = durationSeconds ?? durationMinutes * 60;
 
   factory Activity.fromMap(Map<String, dynamic> map) {
     return Activity(
@@ -29,6 +35,7 @@ class Activity {
           : DateTime.fromMillisecondsSinceEpoch(
               map['end_time'] as int,
             ),
+      durationSeconds: map['duration_seconds'] as int, //FIXX to save the seconds too 
       durationMinutes: (map['duration_seconds'] as int) ~/ 60,
     );
   }
@@ -40,7 +47,7 @@ class Activity {
       'category_id': categoryId,
       'start_time': startTime.millisecondsSinceEpoch,
       'end_time': endTime?.millisecondsSinceEpoch,
-      'duration_seconds': durationMinutes * 60,
+      'duration_seconds': durationSeconds,
     };
   }
 }
