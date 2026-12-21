@@ -1,8 +1,18 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.kapt")
 }
+
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use(::load)
+}
+val llmApiKey = localProperties.getProperty("LLM_API_KEY") ?: ""
+val llmBaseUrl = localProperties.getProperty("LLM_BASE_URL") ?: ""
+val llmModel = localProperties.getProperty("LLM_MODEL") ?: ""
 
 android {
     namespace = "com.example.timetrace2"
@@ -19,6 +29,11 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
+
+        // LLM config fields loaded from local.properties
+        buildConfigField("String", "LLM_API_KEY", "\"$llmApiKey\"")
+        buildConfigField("String", "LLM_BASE_URL", "\"$llmBaseUrl\"")
+        buildConfigField("String", "LLM_MODEL", "\"$llmModel\"")
     }
 
     buildTypes {
@@ -40,6 +55,7 @@ android {
     buildFeatures {
         compose = true
         viewBinding = true
+        buildConfig = true // Added
     }
     composeOptions {
         kotlinCompilerExtensionVersion = "1.5.1"
@@ -52,7 +68,7 @@ android {
 }
 
 dependencies {
-    implementation("androidx.compose.ui:ui-viewbinding")        // follows your Compose BOM
+    implementation("androidx.compose.ui:ui-viewbinding")
     implementation("androidx.recyclerview:recyclerview:1.3.2")
 
     implementation("androidx.core:core-ktx:1.13.1")
@@ -69,6 +85,9 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.7.0")
+
+    // Added for LLM HTTP requests (Lab 07)
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
     implementation("androidx.room:room-ktx:2.6.1")
     implementation("androidx.compose.material:material-icons-extended")
