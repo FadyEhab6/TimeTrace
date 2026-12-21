@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import '../../models/activity.dart';
+import '../../models/tracked_time.dart';
 import '../../models/category.dart';
 
 enum GoalPeriod { daily, weekly }
@@ -94,7 +95,7 @@ class GoalProgress {
   final int extraSeconds;
   int get actualSeconds => trackedMinutes * 60 + extraSeconds;
 
-  double get ratio => targetMinutes <= 0 ? 0 : trackedMinutes / targetMinutes;
+  double get ratio => targetMinutes <= 0 ? 0 : actualSeconds / (targetMinutes * 60);
   double get barValue => ratio.clamp(0.0, 1.0).toDouble();
   int get remainingMinutes => math.max(0, targetMinutes - trackedMinutes);
   int get overMinutes => math.max(0, trackedMinutes - targetMinutes);
@@ -120,12 +121,8 @@ GoalProgress calculateProgress(Goal goal, List<Activity> activities, DateTime no
   final range = periodRange(goal.period, now);
   var seconds = 0;
   for (final a in activities) {
-    final end = a.endTime;
-    if (end == null) continue;
     if (goal.categoryId != null && a.categoryId != goal.categoryId) continue;
-    final start = a.startTime.isBefore(range.start) ? range.start : a.startTime;
-    final clippedEnd = end.isAfter(range.end) ? range.end : end;
-    if (clippedEnd.isAfter(start)) seconds += clippedEnd.difference(start).inSeconds;
+    seconds += trackedSeconds(a, range.start, range.end);
   }
   final tracked = seconds ~/ 60;
   final target = goal.targetMinutes;
@@ -133,9 +130,9 @@ GoalProgress calculateProgress(Goal goal, List<Activity> activities, DateTime no
   GoalStatus status;
   if (goal.type == GoalType.minimum) {
     status = tracked >= target ? GoalStatus.achieved : GoalStatus.inProgress;
-  } else if (tracked > target) {
+  } else if (seconds > target * 60) {
     status = GoalStatus.exceeded;
-  } else if (tracked >= target * 0.8) {
+  } else if (seconds >= target * 60 * 0.8) {
     status = GoalStatus.nearLimit;
   } else {
     status = GoalStatus.withinLimit;
