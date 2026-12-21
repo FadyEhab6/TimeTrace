@@ -86,11 +86,13 @@ class Goal {
 
 
 class GoalProgress {
-  const GoalProgress(this.trackedMinutes, this.targetMinutes, this.status);
+  const GoalProgress(this.trackedMinutes, this.targetMinutes, this.status, [this.extraSeconds = 0]);
 
   final int trackedMinutes;
   final int targetMinutes;
   final GoalStatus status;
+  final int extraSeconds;
+  int get actualSeconds => trackedMinutes * 60 + extraSeconds;
 
   double get ratio => targetMinutes <= 0 ? 0 : trackedMinutes / targetMinutes;
   double get barValue => ratio.clamp(0.0, 1.0).toDouble();
@@ -138,7 +140,7 @@ GoalProgress calculateProgress(Goal goal, List<Activity> activities, DateTime no
   } else {
     status = GoalStatus.withinLimit;
   }
-  return GoalProgress(tracked, target, status);
+  return GoalProgress(tracked, target, status, seconds % 60);
 }
 
 String? validateGoal(
