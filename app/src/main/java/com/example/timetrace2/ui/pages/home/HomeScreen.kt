@@ -1,5 +1,8 @@
 package com.example.timetrace2.ui.pages.home
 
+import android.content.ActivityNotFoundException
+import android.widget.Toast
+import androidx.compose.material3.Button
 import android.content.Context
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -196,6 +199,37 @@ fun HomeScreen(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             ActionCard("Add Time Entry", Icons.Filled.Add, onAddEntryClick, Modifier.weight(1f))
             ActionCard("Start Tracking", Icons.Filled.PlayArrow, onStartTrackingClick, Modifier.weight(1f))
+        }
+
+        // Open Flutter app from Kotlin
+        Button(
+            onClick = {
+                val packageName = "com.example.timetrace_flutter"
+
+                val intent = context.packageManager
+                    .getLaunchIntentForPackage(packageName)
+
+                if (intent != null) {
+                    try {
+                        context.startActivity(intent)
+                    } catch (e: ActivityNotFoundException) {
+                        Toast.makeText(
+                            context,
+                            "Unable to open Flutter app",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                } else {
+                    Toast.makeText(
+                        context,
+                        "Please install TimeTrace Flutter first",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Open Analytics & Goals")
         }
 
         // Today's entries

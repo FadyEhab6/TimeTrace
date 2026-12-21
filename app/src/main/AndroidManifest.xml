@@ -5,7 +5,10 @@
     <permission
         android:name="com.example.timetrace2.permission.READ_TIMETRACE"
         android:protectionLevel="normal" />
-
+<!-- Allow Kotlin app to find Flutter app -->
+<queries>
+    <package android:name="com.example.timetrace_flutter" />
+</queries>
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
