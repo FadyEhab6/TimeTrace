@@ -45,6 +45,8 @@ class GoalProvider extends ChangeNotifier {
   String? get error => _error;
   GoalFilter get filter => _filter;
   List<Goal> get goals => List.unmodifiable(_goals);
+  // El dashboard wel goals byesta5demo nafs el activities (kareem fix)
+  List<Activity> get activities => List.unmodifiable(_activities);
   List<Category> get categories => _categories;
 
   List<Goal> get visibleGoals {
@@ -127,11 +129,14 @@ class GoalProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> _loadData() async {
-    _activities = await _loadActivities();
+Future<void> _loadData() async {
+    // Hena bn7amel el activities wel categories abl ma n3adel el data
+    final activities = await _loadActivities();
+    final loaded = await _loadCategories();
+
+    _activities = activities;
 
     // Remove duplicate categories (same categoryId).
-    final loaded = await _loadCategories();
     final seen = <int>{};
     _categories = [
       for (final c in loaded)
