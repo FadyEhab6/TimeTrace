@@ -1,19 +1,24 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart' show ChangeNotifier;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/activity.dart';
-import '../../models/category.dart' as goal_models;
+import '../../models/category.dart';
 import 'goal.dart';
 
 enum GoalFilter { all, active, paused }
 
+/// Holds goals (saved locally by Farah) and reads activities/categories
+/// from Ghalia's repository. Goals are stored separately from TimeTrace data.
 class GoalProvider extends ChangeNotifier {
-
+  /// Pass Ghalia's repository methods, e.g.
+  /// GoalProvider(loadActivities: repo.getActivities,
+  ///              loadCategories: repo.getCategories,
+  ///              refreshSource: repo.refresh)
   GoalProvider({
     required Future<List<Activity>> Function() loadActivities,
-    required Future<List<goal_models.Category>> Function() loadCategories,
+    required Future<List<Category>> Function() loadCategories,
     Future<void> Function()? refreshSource,
     DateTime Function()? clock,
   })  : _loadActivities = loadActivities,
@@ -24,23 +29,25 @@ class GoalProvider extends ChangeNotifier {
   static const _storageKey = 'goals_v1';
 
   final Future<List<Activity>> Function() _loadActivities;
-  final Future<List<goal_models.Category>> Function()
-    _loadCategories;
+  final Future<List<Category>> Function() _loadCategories;
   final Future<void> Function()? _refreshSource;
   final DateTime Function() _clock;
 
   List<Goal> _goals = [];
   List<Activity> _activities = [];
-  List<goal_models.Category> _categories = [];
+  List<Category> _categories = [];
   GoalFilter _filter = GoalFilter.all;
   bool _loaded = false;
   String? _error;
 
+  // ── state ──
   bool get isLoading => !_loaded;
   String? get error => _error;
   GoalFilter get filter => _filter;
   List<Goal> get goals => List.unmodifiable(_goals);
-  List<goal_models.Category> get categories => _categories;
+  // El dashboard wel goals byesta5demo nafs el activities (kareem fix)
+  List<Activity> get activities => List.unmodifiable(_activities);
+  List<Category> get categories => _categories;
 
   List<Goal> get visibleGoals {
     final list = _goals.where((g) {
@@ -81,13 +88,14 @@ class GoalProvider extends ChangeNotifier {
   GoalProgress progressFor(Goal g) => calculateProgress(g, _activities, _clock());
 
   String categoryName(int? id) {
-    if (id == null) return 'All activities';
+    if (id == null) return 'All categories';
     for (final c in _categories) {
       if (c.categoryId == id) return c.name;
     }
     return 'Unknown category';
   }
 
+  // ── loading ──
   Future<void> init() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -97,9 +105,7 @@ class GoalProvider extends ChangeNotifier {
         for (final item in jsonDecode(raw) as List) {
           try {
             loaded.add(Goal.fromJson(Map<String, dynamic>.from(item as Map)));
-          
-          } catch (_) {
-              }
+          } catch (_) {/* skip one corrupt goal */}
         }
         _goals = loaded;
       }
@@ -111,6 +117,7 @@ class GoalProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Pull-to-refresh: asks the shared data layer to refresh, then re-reads.
   Future<void> refresh() async {
     try {
       await _refreshSource?.call();
@@ -122,11 +129,22 @@ class GoalProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> _loadData() async {
-    _activities = await _loadActivities();
-    _categories = await _loadCategories();
+Future<void> _loadData() async {
+    // Hena bn7amel el activities wel categories abl ma n3adel el data
+    final activities = await _loadActivities();
+    final loaded = await _loadCategories();
+
+    _activities = activities;
+
+    // Remove duplicate categories (same categoryId).
+    final seen = <int>{};
+    _categories = [
+      for (final c in loaded)
+        if (seen.add(c.categoryId)) c,
+    ];
   }
 
+  // ── commands (return an error message, or null on success) ──
   Future<String?> save(Goal goal) async {
     final others = _goals.where((g) => g.id != goal.id).toList();
     final error = validateGoal(goal, others: others, categories: _categories);

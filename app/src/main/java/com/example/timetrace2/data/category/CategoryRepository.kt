@@ -1,10 +1,12 @@
 package com.example.timetrace2.data.category
 
+import android.content.ContentResolver
 import androidx.compose.ui.graphics.Color
 import com.example.timetrace2.data.local.CategoryDao
 import com.example.timetrace2.data.local.CategoryEntity
 import com.example.timetrace2.data.local.PlaceholderDataSeeder
 import com.example.timetrace2.data.local.ReportDao
+import com.example.timetrace2.data.provider.TimeTraceContract
 import com.example.timetrace2.ui.pages.category.CategoryItemUi
 import com.example.timetrace2.ui.pages.category.CategoryPeriod
 import java.time.DayOfWeek
@@ -18,6 +20,7 @@ import kotlinx.coroutines.flow.map
 internal class CategoryRepository(
     private val dao: CategoryDao,
     private val reportDao: ReportDao, // only used for seeding and the user id
+    private val contentResolver: ContentResolver? = null,
 ) {
     suspend fun seedPlaceholderData() {
         PlaceholderDataSeeder(reportDao).seedIfEmpty()
@@ -61,6 +64,7 @@ internal class CategoryRepository(
                 createdAt = System.currentTimeMillis(),
             )
         )
+        contentResolver?.notifyChange(TimeTraceContract.Categories.CONTENT_URI, null)
     }
 
     suspend fun updateCategory(categoryId: Int, name: String, colorHex: String, description: String) {
@@ -70,10 +74,13 @@ internal class CategoryRepository(
             color = colorHex,
             description = description.trim().ifEmpty { null },
         )
+        contentResolver?.notifyChange(TimeTraceContract.Categories.CONTENT_URI, null)
     }
 
     suspend fun deleteCategory(categoryId: Int) {
         dao.deleteCategory(categoryId)
+        contentResolver?.notifyChange(TimeTraceContract.Categories.CONTENT_URI, null)
+        contentResolver?.notifyChange(TimeTraceContract.Activities.CONTENT_URI, null)
     }
 
     private fun dateRange(date: LocalDate, period: CategoryPeriod): Pair<Long, Long> {

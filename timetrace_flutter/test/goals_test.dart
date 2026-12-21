@@ -1,4 +1,3 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timetrace_flutter/models/activity.dart';
@@ -156,6 +155,8 @@ void main() {
 
     test('progress comes from the repository data', () async {
       await p.save(goal(target: 30));
+      // Hena bn7seb kol el activities beta3et el youm
+      // 120 + 30 + 30 + 30 = 210 minutes
       expect(p.progressFor(p.goals.single).trackedMinutes, 210);
       expect(p.stats.achieved, 1);
     });

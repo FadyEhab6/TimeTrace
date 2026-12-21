@@ -2,6 +2,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <permission
+        android:name="com.example.timetrace2.permission.READ_TIMETRACE"
+        android:protectionLevel="normal" />
+<!-- Allow Kotlin app to find Flutter app -->
+<queries>
+    <package android:name="com.example.timetrace_flutter" />
+</queries>
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
@@ -26,6 +33,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <provider
+            android:name=".data.provider.TimeTraceContentProvider"
+            android:authorities="com.example.timetrace2.provider"
+            android:exported="true"
+            android:readPermission="com.example.timetrace2.permission.READ_TIMETRACE" />
     </application>
 
 </manifest>

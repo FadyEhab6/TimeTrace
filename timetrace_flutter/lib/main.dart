@@ -1,5 +1,7 @@
 import 'package:provider/provider.dart';
 import 'features/goals/goal_provider.dart';
+import 'features/analytics/analytics_dashboard.dart';
+import 'models/tracked_time.dart';
 import 'features/goals/goals_page.dart';
 
 import 'package:flutter/material.dart';
@@ -9,11 +11,15 @@ import 'models/activity.dart';
 import 'models/category.dart';
 
 void main() {
-  runApp(TimeTraceApp(repository: ActivityRepository()));
+  // Law 3ayzeen negarab mn 8eir el Android app, nesha8al DEMO.
+  const demo = bool.fromEnvironment('DEMO');
+  final repo = demo ? ActivityRepository() : ActivityRepository.withNativeData();
+  runApp(TimeTraceApp(repository: repo, demo: demo));
 }
 
 class TimeTraceApp extends StatelessWidget {
-  const TimeTraceApp({super.key, required this.repository});
+  const TimeTraceApp({super.key, required this.repository, this.demo = false});
+  final bool demo;
 
   final ActivityRepository repository;
 
@@ -23,7 +29,7 @@ class TimeTraceApp extends StatelessWidget {
       create: (_) => GoalProvider(
         loadActivities: repository.getActivities,
         loadCategories: repository.getCategories,
-        refreshSource: repository.refresh, 
+        refreshSource: repository.refresh,
       )..init(),
       child: MaterialApp(
         title: 'TimeTrace',
@@ -32,7 +38,7 @@ class TimeTraceApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
           useMaterial3: true,
         ),
-        home: MainShell(repository: repository),
+        home: MainShell(repository: repository, demo: demo),
       ),
     );
   }
@@ -85,7 +91,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
       if (!mounted) return;
 
       setState(() {
-        _errorMessage = 'Failed to load data.';
+        _errorMessage = 'Failed to load data: $e';
         _isLoading = false;
       });
     }
@@ -146,7 +152,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
           ],
         ),
         trailing: Text(
-          '${activity.durationMinutes} min',
+          durationText(activity.durationSeconds),
           style: const TextStyle(
             fontWeight: FontWeight.w600,
           ),
@@ -230,7 +236,8 @@ class _ActivityScreenState extends State<ActivityScreen> {
 }
 
 class MainShell extends StatefulWidget {
-  const MainShell({super.key, required this.repository});
+  const MainShell({super.key, required this.repository, required this.demo});
+  final bool demo;
   final ActivityRepository repository;
 
   @override
@@ -248,13 +255,18 @@ class _MainShellState extends State<MainShell> {
         children: [
           ActivityScreen(repository: widget.repository),
           const GoalsPage(),
+          // El tab el talet byesma3 le nafs el provider.
+          AnalyticsDashboard(
+            demo: widget.demo,
+            onGoals: () => setState(() => _index = 1),
+          ),
         ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) {
           setState(() => _index = i);
-          if (i == 1) context.read<GoalProvider>().refresh(); 
+          if (i == 1 || i == 2) context.read<GoalProvider>().refresh();
         },
         destinations: const [
           NavigationDestination(
@@ -267,9 +279,9 @@ class _MainShellState extends State<MainShell> {
             selectedIcon: Icon(Icons.flag),
             label: 'Goals',
           ),
+          NavigationDestination(icon: Icon(Icons.insights), label: 'Analytics'),
         ],
       ),
     );
   }
 }
-

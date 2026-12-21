@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.timetrace2.data.local.AppDatabase
 import com.example.timetrace2.data.local.PlaceholderDataSeeder
 import com.example.timetrace2.data.local.TimeEntryEntity
+import com.example.timetrace2.data.provider.TimeTraceContract
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -105,6 +106,10 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
                         )
                     )
                     _seconds.value = 0
+                    getApplication<Application>().contentResolver.notifyChange(
+                        TimeTraceContract.Activities.CONTENT_URI,
+                        null,
+                    )
                 }catch (e: Exception){
                     _error.value = e.message ?: "An error occurred."
                 }
