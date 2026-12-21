@@ -1,7 +1,6 @@
 
 package com.example.timetrace_flutter
 
-import android.database.Cursor
 import android.net.Uri
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -62,34 +61,7 @@ class MainActivity : FlutterActivity() {
 
         cursor?.use {
             while (it.moveToNext()) {
-                val activity = mapOf(
-                    "_id" to it.getLong(
-                        it.getColumnIndexOrThrow("_id")
-                    ).toInt(),
-
-                    "title" to it.getString(
-                        it.getColumnIndexOrThrow("title")
-                    ),
-
-                    "category_id" to getNullableInt(
-                        it,
-                        "category_id"
-                    ),
-
-                    "start_time" to it.getLong(
-                        it.getColumnIndexOrThrow("start_time")
-                    ),
-
-                    "end_time" to getNullableLong(
-                        it,
-                        "end_time"
-                    ),
-
-                    "duration_seconds" to it.getLong(
-                        it.getColumnIndexOrThrow("duration_seconds")
-                    )
-                )
-
+                val activity = AnalyticsRow.read(it)
                 activities.add(activity)
             }
         }
@@ -125,33 +97,5 @@ class MainActivity : FlutterActivity() {
         }
 
         return categories
-    }
-
-    private fun getNullableInt(
-        cursor: Cursor,
-        columnName: String
-    ): Int? {
-        val columnIndex =
-            cursor.getColumnIndexOrThrow(columnName)
-
-        return if (cursor.isNull(columnIndex)) {
-            null
-        } else {
-            cursor.getLong(columnIndex).toInt()
-        }
-    }
-
-    private fun getNullableLong(
-        cursor: Cursor,
-        columnName: String
-    ): Long? {
-        val columnIndex =
-            cursor.getColumnIndexOrThrow(columnName)
-
-        return if (cursor.isNull(columnIndex)) {
-            null
-        } else {
-            cursor.getLong(columnIndex)
-        }
     }
 }
