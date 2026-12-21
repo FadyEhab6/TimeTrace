@@ -1,4 +1,4 @@
-second commit pt.2 widget_test.dart
+
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
@@ -17,7 +17,7 @@ void main() {
     expect(find.text('TimeTrace'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
 
     expect(find.text('Your Activities'), findsOneWidget);
   });

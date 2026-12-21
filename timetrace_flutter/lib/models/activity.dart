@@ -1,3 +1,4 @@
+
 class Activity {
   final int activityId;
   final String title;
@@ -17,25 +18,29 @@ class Activity {
 
   factory Activity.fromMap(Map<String, dynamic> map) {
     return Activity(
-      activityId: map['activityId'] as int,
+      activityId: map['_id'] as int,
       title: map['title'] as String,
-      categoryId: map['categoryId'] as int?,
-      startTime: DateTime.parse(map['startTime'] as String),
-      endTime: map['endTime'] == null
+      categoryId: map['category_id'] as int?,
+      startTime: DateTime.fromMillisecondsSinceEpoch(
+        map['start_time'] as int,
+      ),
+      endTime: map['end_time'] == null
           ? null
-          : DateTime.parse(map['endTime'] as String),
-      durationMinutes: map['durationMinutes'] as int,
+          : DateTime.fromMillisecondsSinceEpoch(
+              map['end_time'] as int,
+            ),
+      durationMinutes: (map['duration_seconds'] as int) ~/ 60,
     );
   }
 
   Map<String, dynamic> toMap() {
     return {
-      'activityId': activityId,
+      '_id': activityId,
       'title': title,
-      'categoryId': categoryId,
-      'startTime': startTime.toIso8601String(),
-      'endTime': endTime?.toIso8601String(),
-      'durationMinutes': durationMinutes,
+      'category_id': categoryId,
+      'start_time': startTime.millisecondsSinceEpoch,
+      'end_time': endTime?.millisecondsSinceEpoch,
+      'duration_seconds': durationMinutes * 60,
     };
   }
 }
