@@ -10,14 +10,14 @@ class Category {
 
   factory Category.fromMap(Map<String, dynamic> map) {
     return Category(
-      categoryId: map['categoryId'] as int,
+      categoryId: map['_id'] as int,
       name: map['name'] as String,
     );
   }
 
   Map<String, dynamic> toMap() {
     return {
-      'categoryId': categoryId,
+      '_id': categoryId,
       'name': name,
     };
   }

@@ -1,3 +1,6 @@
+import 'package:provider/provider.dart';
+import 'features/goals/goal_provider.dart';
+import 'features/goals/goals_page.dart';
 
 import 'package:flutter/material.dart';
 
@@ -6,37 +9,45 @@ import 'models/activity.dart';
 import 'models/category.dart';
 
 void main() {
-  runApp(const TimeTraceApp());
+  runApp(TimeTraceApp(repository: ActivityRepository()));
 }
 
 class TimeTraceApp extends StatelessWidget {
-  const TimeTraceApp({super.key});
+  const TimeTraceApp({super.key, required this.repository});
+
+  final ActivityRepository repository;
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'TimeTrace',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.indigo,
+    return ChangeNotifierProvider(
+      create: (_) => GoalProvider(
+        loadActivities: repository.getActivities,
+        loadCategories: repository.getCategories,
+        refreshSource: repository.refresh, 
+      )..init(),
+      child: MaterialApp(
+        title: 'TimeTrace',
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
+          useMaterial3: true,
         ),
-        useMaterial3: true,
+        home: MainShell(repository: repository),
       ),
-      home: const ActivityScreen(),
     );
   }
 }
 
 class ActivityScreen extends StatefulWidget {
-  const ActivityScreen({super.key});
+  const ActivityScreen({super.key, required this.repository});
+  final ActivityRepository repository;
 
   @override
   State<ActivityScreen> createState() => _ActivityScreenState();
 }
 
 class _ActivityScreenState extends State<ActivityScreen> {
-  final ActivityRepository _repository = ActivityRepository();
+  ActivityRepository get _repository => widget.repository;
 
   List<Activity> _activities = [];
   List<Category> _categories = [];
@@ -217,3 +228,48 @@ class _ActivityScreenState extends State<ActivityScreen> {
     );
   }
 }
+
+class MainShell extends StatefulWidget {
+  const MainShell({super.key, required this.repository});
+  final ActivityRepository repository;
+
+  @override
+  State<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends State<MainShell> {
+  int _index = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: IndexedStack(
+        index: _index,
+        children: [
+          ActivityScreen(repository: widget.repository),
+          const GoalsPage(),
+        ],
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _index,
+        onDestinationSelected: (i) {
+          setState(() => _index = i);
+          if (i == 1) context.read<GoalProvider>().refresh(); 
+        },
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.list_alt_outlined),
+            selectedIcon: Icon(Icons.list_alt),
+            label: 'Activities',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.flag_outlined),
+            selectedIcon: Icon(Icons.flag),
+            label: 'Goals',
+          ),
+        ],
+      ),
+    );
+  }
+}
+

@@ -97,7 +97,9 @@ class GoalProvider extends ChangeNotifier {
         for (final item in jsonDecode(raw) as List) {
           try {
             loaded.add(Goal.fromJson(Map<String, dynamic>.from(item as Map)));
-          } catch (_) 
+          
+          } catch (_) {
+              }
         }
         _goals = loaded;
       }
