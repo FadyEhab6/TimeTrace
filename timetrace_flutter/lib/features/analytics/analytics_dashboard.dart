@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -26,12 +25,16 @@ class _AnalyticsDashboardState
     switch (_period) {
       case AnalyticsPeriod.daily:
         return AnalyticsDateRange.daily(_selectedDate);
+
       case AnalyticsPeriod.weekly:
         return AnalyticsDateRange.weekly(_selectedDate);
+
       case AnalyticsPeriod.monthly:
         return AnalyticsDateRange.monthly(_selectedDate);
+
       case AnalyticsPeriod.custom:
         final custom = _customRange!;
+
         return AnalyticsDateRange.custom(
           custom.start,
           custom.end,
@@ -78,7 +81,9 @@ class _AnalyticsDashboardState
 
     if (provider.error != null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Analytics')),
+        appBar: AppBar(
+          title: const Text('Analytics'),
+        ),
         body: Center(
           child: Text(provider.error!),
         ),
@@ -110,6 +115,7 @@ class _AnalyticsDashboardState
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
+            tooltip: 'Refresh analytics',
             onPressed: () => provider.refresh(),
           ),
         ],
@@ -120,6 +126,7 @@ class _AnalyticsDashboardState
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            // Analytics period filters
             Wrap(
               spacing: 8,
               children: [
@@ -133,6 +140,7 @@ class _AnalyticsDashboardState
               ],
             ),
 
+            // Total tracked time and sessions
             panel('Overview', [
               Text(
                 durationText(summary.total),
@@ -148,6 +156,7 @@ class _AnalyticsDashboardState
               ),
             ]),
 
+            // Comparison with the previous period
             panel('Previous period comparison', [
               Text(
                 change == null
@@ -163,29 +172,82 @@ class _AnalyticsDashboardState
               ),
             ]),
 
-            categoryChart(summary, provider),
+            // Category distribution chart
+            categoryChart(
+              summary,
+              provider,
+            ),
 
+            // Daily or weekly time distribution
             timeChart(
               bars,
               _period == AnalyticsPeriod.daily,
             ),
 
+            // Active goals with actual progress
             panel('Active goals', [
-              if (provider.goals.where(
-                (goal) => goal.isActive,
-              ).isEmpty)
+              if (provider.goals
+                  .where((goal) => goal.isActive)
+                  .isEmpty)
                 const Text('No active goals'),
 
               for (final goal in provider.goals)
                 if (goal.isActive)
-                  ListTile(
-                    title: Text(goal.title),
-                    subtitle: const Text(
-                      'View progress in Goals',
-                    ),
-                    leading: const Icon(
-                      Icons.flag_outlined,
-                    ),
+                  Builder(
+                    builder: (context) {
+                      final progress =
+                          provider.progressFor(goal);
+
+                      return Padding(
+                        padding: const EdgeInsets.only(
+                          bottom: 16,
+                        ),
+                        child: Column(
+                          crossAxisAlignment:
+                              CrossAxisAlignment.start,
+                          children: [
+                            // Goal title
+                            Text(
+                              goal.title,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
+
+                            const SizedBox(height: 8),
+
+                            // Goal progress bar
+                            LinearProgressIndicator(
+                              value: progress.barValue,
+                              minHeight: 8,
+                              borderRadius:
+                                  BorderRadius.circular(8),
+                            ),
+
+                            const SizedBox(height: 6),
+
+                            // Actual tracked time vs target
+                            Text(
+                              '${progress.trackedMinutes} / '
+                              '${progress.targetMinutes} minutes',
+                            ),
+
+                            const SizedBox(height: 4),
+
+                            // Goal status
+                            Text(
+                              'Status: ${progress.status.name}',
+                              style: TextStyle(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
                   ),
             ]),
           ],
