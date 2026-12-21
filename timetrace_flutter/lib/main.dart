@@ -1,7 +1,7 @@
 import 'package:provider/provider.dart';
 import 'features/goals/goal_provider.dart';
 import 'features/goals/goals_page.dart';
-
+import 'features/analytics/analytics_dashboard.dart';
 import 'package:flutter/material.dart';
 
 import 'data/activity_repository.dart';
@@ -231,6 +231,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key, required this.repository});
+
   final ActivityRepository repository;
 
   @override
@@ -248,13 +249,17 @@ class _MainShellState extends State<MainShell> {
         children: [
           ActivityScreen(repository: widget.repository),
           const GoalsPage(),
+          const AnalyticsDashboard(),
         ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) {
           setState(() => _index = i);
-          if (i == 1) context.read<GoalProvider>().refresh(); 
+
+          if (i == 1 || i == 2) {
+            context.read<GoalProvider>().refresh();
+          }
         },
         destinations: const [
           NavigationDestination(
@@ -266,6 +271,11 @@ class _MainShellState extends State<MainShell> {
             icon: Icon(Icons.flag_outlined),
             selectedIcon: Icon(Icons.flag),
             label: 'Goals',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.analytics_outlined),
+            selectedIcon: Icon(Icons.analytics),
+            label: 'Analytics',
           ),
         ],
       ),
