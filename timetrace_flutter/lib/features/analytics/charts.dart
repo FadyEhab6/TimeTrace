@@ -148,10 +148,20 @@ Widget categoryChart(
     i++;
   }
 
-  return panel(
-    'Category distribution',
-    children,
-  );
+return panel(
+  'Category distribution',
+  [
+    ...children.take(4),
+    if (children.length > 4)
+      ExpansionTile(
+        title: Text('Show ${children.length - 4} more'),
+        tilePadding: EdgeInsets.zero,
+        children: children.skip(4).toList(),
+      ),
+  ],
+);
+
+  
 }
 
 // Hena bn3mel el bar chart beta3 el wa2t
