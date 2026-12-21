@@ -171,8 +171,10 @@ void main() {
       );
     });
 
-    // El custom range lazm ye7seb a5er youm kolo
 
+
+
+    // El custom range lazm ye7seb a5er youm kolo
     test('Custom range includes the last day', () {
 
       final range = AnalyticsDateRange.custom(
@@ -202,7 +204,6 @@ void main() {
 
     // El activity bad2a 9:59 w bet5las 10:01
     // fa kol sa3a leha 60 seconds
-
     test('Hourly bars split time without losing seconds', () {
 
       final data = [
