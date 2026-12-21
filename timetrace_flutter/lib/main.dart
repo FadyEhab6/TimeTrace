@@ -9,7 +9,7 @@ import 'models/activity.dart';
 import 'models/category.dart';
 
 void main() {
-  runApp(TimeTraceApp(repository: ActivityRepository()));
+  runApp(TimeTraceApp(repository: ActivityRepository.withNativeData()));
 }
 
 class TimeTraceApp extends StatelessWidget {
