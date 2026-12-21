@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 import 'goal.dart';
 import 'goal_provider.dart';
 
+// ═════════════════════════════════ PAGE ══════════════════════════════════════
+
 class GoalsPage extends StatelessWidget {
   const GoalsPage({super.key});
 
@@ -96,6 +98,8 @@ class GoalsPage extends StatelessWidget {
     );
   }
 }
+
+// ═════════════════════════════ HEADER & FILTERS ══════════════════════════════
 
 class _Header extends StatelessWidget {
   const _Header({required this.p});
@@ -235,6 +239,8 @@ class _EmptyState extends StatelessWidget {
     );
   }
 }
+
+// ═══════════════════════════════ GOAL CARD ═══════════════════════════════════
 
 class _GoalCard extends StatelessWidget {
   const _GoalCard({
@@ -453,6 +459,11 @@ class _Tag extends StatelessWidget {
   }
 }
 
+// ═══════════════════════════ ADD / EDIT DIALOG ═══════════════════════════════
+
+/// Opens the create dialog (goal == null) or edit dialog (goal != null).
+/// The provider is passed in explicitly so the dialog works wherever the
+/// Provider sits in the widget tree.
 Future<void> showGoalDialog(BuildContext context, GoalProvider provider,
         {Goal? goal}) =>
     showDialog<void>(
@@ -475,7 +486,7 @@ class _GoalDialogState extends State<_GoalDialog> {
   late final TextEditingController _minutes;
   late GoalType _type;
   late GoalPeriod _period;
-  int? _categoryId;
+  int? _categoryId; // null = all activities
   String? _error;
   bool _saving = false;
 
@@ -540,7 +551,7 @@ class _GoalDialogState extends State<_GoalDialog> {
   String get _preview {
     if (_total <= 0) return 'Choose an amount of time above';
     final what = _categoryId == null
-        ? 'all activities'
+        ? 'all categories'
         : widget.provider.categoryName(_categoryId);
     return '${_type == GoalType.minimum ? 'At least' : 'At most'} '
         '${formatMinutes(_total)} ${_period == GoalPeriod.daily ? 'per day' : 'per week'}'
@@ -618,6 +629,7 @@ class _GoalDialogState extends State<_GoalDialog> {
                 ],
               ),
 
+              // 1 ── type
               _step('1', 'What kind of goal?'),
               SizedBox(
                 width: double.infinity,
@@ -647,6 +659,7 @@ class _GoalDialogState extends State<_GoalDialog> {
                 style: theme.textTheme.bodySmall,
               ),
 
+              // 2 ── time
               _step('2', 'How much time?'),
               Row(
                 children: [
@@ -666,6 +679,7 @@ class _GoalDialogState extends State<_GoalDialog> {
                 ],
               ),
 
+              // 3 ── period
               _step('3', 'How often?'),
               SizedBox(
                 width: double.infinity,
@@ -684,13 +698,14 @@ class _GoalDialogState extends State<_GoalDialog> {
                 ),
               ),
 
-              _step('4', 'Which activities?'),
+              // 4 ── scope
+              _step('4', 'Which category?'),
               Wrap(
                 spacing: 8,
                 runSpacing: 4,
                 children: [
                   ChoiceChip(
-                    label: const Text('All activities'),
+                    label: const Text('All categories'),
                     selected: _categoryId == null,
                     onSelected: (_) => setState(() {
                       _categoryId = null;
@@ -709,6 +724,7 @@ class _GoalDialogState extends State<_GoalDialog> {
                 ],
               ),
 
+              // name
               const SizedBox(height: 18),
               TextField(
                 controller: _name,
@@ -720,6 +736,7 @@ class _GoalDialogState extends State<_GoalDialog> {
                 ),
               ),
 
+              // preview
               const SizedBox(height: 16),
               Container(
                 width: double.infinity,
